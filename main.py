@@ -1,6 +1,7 @@
 import numpy as np
 import scipy as sp
 import argparse
+import os
 import time
 from itertools import combinations
 
@@ -131,12 +132,14 @@ def main():
     rng = np.random.default_rng(args.seed)
 
     # prepare the output file
-    out_path = "./outputs/result.txt"
+    CWD = os.getcwd()
+    out_path = os.path.join(CWD,"./outputs/result.txt")
     open(out_path, "w").close()          # empty the file, in case an old run left results in it
 
     #load the data as a sparse User x Movie matrix (CSR format)
     t0 = time.time()
-    csr_mat = read_data("Data/user_movie_rating.npy", matrix_type="csr")
+
+    csr_mat = read_data(os.path.join(CWD,"Data/user_movie_rating.npy"), matrix_type="csr")
     print(f"Data loaded: {time.time() - t0:.0f}s")
 
     # parameters (temporary values, we tune them later) 
