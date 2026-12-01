@@ -131,7 +131,7 @@ def main():
     rng = np.random.default_rng(args.seed)
 
     # prepare the output file
-    out_path = "result.txt"
+    out_path = "./outputs/result.txt"
     open(out_path, "w").close()          # empty the file, in case an old run left results in it
 
     #load the data as a sparse User x Movie matrix (CSR format)
