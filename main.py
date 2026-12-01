@@ -2,6 +2,7 @@ import numpy as np
 import scipy as sp
 import argparse
 import time
+from itertools import combinations
 
 def read_data(file_path, matrix_type='coo'):
     #load data into np.array
@@ -34,12 +35,10 @@ def read_data(file_path, matrix_type='coo'):
     #sparse_matrix = lil.tocoo()
     return sparse_matrix
 
-from itertools import combinations
-import numpy as np
-from tqdm import tqdm
 def compute_minhash_signatures(matrix, num_hashes, rng):
     # matrix is a CSR matrix of shape (num_users, num_movies)
     num_users, num_movies = matrix.shape
+    #index pointer, index (CSR)
     indptr, indices = matrix.indptr, matrix.indices
     nonempty = np.diff(indptr) > 0
     starts = indptr[:-1][nonempty]
@@ -100,7 +99,8 @@ def lsh(signatures, num_bands, rows_per_band, rng, max_bucket_size=50):
             candidate_pairs.update(combinations(sorted_users[s:e].tolist(), 2))
 
     print(f"Skipped {skipped_buckets} buckets bigger than {max_bucket_size}")
-    return candidate_pairs   
+    return candidate_pairs
+
 def verify_candidates(csr_mat, candidate_pairs, out_path, threshold=0.5):
     found = 0
     for u1, u2 in candidate_pairs:
@@ -136,14 +136,13 @@ def main():
 
     #load the data as a sparse User x Movie matrix (CSR format)
     t0 = time.time()
-    csr_mat = read_data("user_movie_rating.npy", matrix_type="csr")
+    csr_mat = read_data("Data/user_movie_rating.npy", matrix_type="csr")
     print(f"Data loaded: {time.time() - t0:.0f}s")
 
     # parameters (temporary values, we tune them later) 
     num_bands = args.bands
     rows_per_band = args.rows
-    num_hashes = num_bands * rows_per_band 
-
+    num_hashes = num_bands * rows_per_band
     #compute the minhash signatures (one column per user)
     signatures = compute_minhash_signatures(csr_mat, num_hashes, rng)
     print(f"Signatures done: {time.time() - t0:.0f}s")
